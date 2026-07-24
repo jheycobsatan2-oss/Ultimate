@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Gallinero - Panel de Administración</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background-color: #1A252F;
+      color: #ECF0F1;
+      padding: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    header {
+      background: #2C3E50;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 { font-size: 1.2rem; color: #27AE60; }
+    .card {
+      background: #2C3E50;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      border: 1px solid #34495E;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.65rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .badge-recarga { background: #F39C12; color: #FFF; }
+    .badge-retiro { background: #E74C3C; color: #FFF; }
+    .acciones {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .btn-aprobar { background: #27AE60; color: white; }
+    .btn-rechazar { background: #C0392B; color: white; }
+    .sin-notificaciones {
+      text-align: center;
+      color: #95A5A6;
+      padding: 30px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🛡️ Panel Admin - El Gallinero</h1>
+    <span style="font-size: 0.8rem;" id="total-notif">0 Pendientes</span>
+  </header>
+
+  <h3 style="margin-bottom: 10px; font-size: 0.95rem;">Notificaciones y Solicitudes de Usuarios</h3>
+  <div id="lista-notificaciones">
+    <p class="sin-notificaciones">Cargando solicitudes...</p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCg8HlNVN4GdUDpKKqhvMSC5wsFw6eSA4A",
+      authDomain: "ninerito-f99f7.firebaseapp.com",
+      projectId: "ninerito-f99f7",
+      storageBucket: "ninerito-f99f7.firebasestorage.app",
+      messagingSenderId: "463004005776",
+      appId: "1:463004005776:web:d51ac9268eeb68c430af15",
+      measurementId: "G-2BNCN5DBFW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app, "default");
+
+    const contenedor = document.getElementById('lista-notificaciones');
+    const totalNotifTxt = document.getElementById('total-notif');
+
+    // Escuchar en tiempo real las solicitudes enviadas por los granjeros
+    onSnapshot(collection(db, 'notificaciones_admin'), (snapshot) => {
+      contenedor.innerHTML = '';
+      if (snapshot.empty) {
+        contenedor.innerHTML = '<p class="sin-notificaciones">No hay solicitudes pendientes por ahora. 📭</p>';
+        totalNotifTxt.innerText = '0 Pendientes';
+        return;
+      }
+
+      totalNotifTxt.innerText = `${snapshot.size} Pendientes`;
+
+      snapshot.forEach((docSnap) => {
+        const item = docSnap.data();
+        const id = docSnap.id;
+        const esRecarga = item.tipo === 'Recarga';
+
+        contenedor.innerHTML += `
+          <div class="card">
+            <span class="badge ${esRecarga ? 'badge-recarga' : 'badge-retiro'}">${item.tipo.toUpperCase()}</span>
+            <div style="font-size: 0.9rem; font-weight: bold; margin-bottom: 4px;">Granjero: ${item.nombre}</div>
+            <div style="font-size: 0.75rem; color: #BDC3C7; margin-bottom: 4px;">Correo: ${item.email}</div>
+            <div style="font-size: 0.85rem; font-weight: bold; color: #2ECC71; margin-bottom: 4px;">Monto: $${item.monto.toFixed(2)}</div>
+            ${esRecarga ? `<div style="font-size: 0.75rem; font-family: monospace; background: #111; padding: 4px; border-radius: 4px; margin-bottom: 6px;">TXID: ${item.txid}</div>` : ''}
+            ${!esRecarga ? `<div style="font-size: 0.75rem; color: #F1C40F; margin-bottom: 6px;">Método: ${item.metodo} (${item.destino})</div>` : ''}
+            <div style="font-size: 0.65rem; color: #95A5A6; margin-bottom: 8px;">Fecha: ${item.fecha}</div>
+            
+            <div class="acciones">
+              <button class="btn-aprobar" onclick="resolverSolicitud('${id}', '${item.email}', ${item.monto}, '${item.tipo}', true)">Aprobar ✅</button>
+              <button class="btn-rechazar" onclick="resolverSolicitud('${id}', '${item.email}', ${item.monto}, '${item.tipo}', false)">Rechazar ❌</button>
+            </div>
+          </div>
+        `;
+      });
+    });
+
+    window.resolverSolicitud = async function(docId, emailUsuario, monto, tipo, aprobado) {
+      try {
+        if (aprobado) {
+          const userRef = doc(db, 'usuarios', emailUsuario);
+          const userSnap = await getDoc(userRef);
+
+          if (userSnap.exists()) {
+            let userData = userSnap.data();
+            if (!userData.historial) userData.historial = [];
+
+            if (tipo === 'Recarga') {
+              userData.monedas = (userData.monedas || 0) + monto;
+              userData.historial.unshift({
+                tipo: 'Recarga Aprobada',
+                detalle: `+${monto.toFixed(2)} USDT acreditados`,
+                estado: 'Aprobado ✅',
+                fecha: new Date().toLocaleDateString()
+              });
+            } else if (tipo === 'Retiro') {
+              userData.historial.unshift({
+                tipo: 'Retiro Procesado',
+                detalle: `-$${monto.toFixed(2)} pagado al usuario`,
+                estado: 'Completado ✅',
+                fecha: new Date().toLocaleDateString()
+              });
+            }
+
+            await setDoc(userRef, userData, { merge: true });
+          }
+        } else {
+          // Si es rechazado el retiro, devolver el dinero al usuario
+          if (tipo === 'Retiro') {
+            const userRef = doc(db, 'usuarios', emailUsuario);
+            const userSnap = await getDoc(userRef);
+            if (userSnap.exists()) {
+              let userData = userSnap.data();
+              if (!userData.historial) userData.historial = [];
+              userData.monedas = (userData.monedas || 0) + monto;
+              userData.historial.unshift({
+                tipo: 'Retiro Rechazado',
+                detalle: `Devolución de $${monto.toFixed(2)} a saldo`,
+                estado: 'Rechazado ❌',
+                fecha: new Date().toLocaleDateString()
+              });
+              await setDoc(userRef, userData, { merge: true });
+            }
+          }
+        }
+
+        // Eliminar la notificación procesada
+        await deleteDoc(doc(db, 'notificaciones_admin', docId));
+        alert(aprobado ? '¡Solicitud aprobada y aplicada al usuario!' : 'Solicitud rechazada.');
+      } catch (e) {
+        console.error(e);
+        alert('Error al procesar la solicitud: ' + e.message);
+      }
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>
+window.onerror = function(msg, url, line) {
+  alert('❌ ERROR JS: ' + msg + ' | Línea: ' + line);
+};
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Gallinero v2.4 - Granjero</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background-color: #F4F6F8;
+      color: #2C3E50;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px;
+      padding-bottom: 90px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      background: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #27AE60;
+    }
+
+    .vista { display: none; }
+    .vista.activa { display: block; }
+
+    .producto-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border: 1px solid #EAECEE;
+      position: relative;
+    }
+
+    .badge-vendida {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #FDEDEC;
+      color: #E74C3C;
+      font-size: 0.65rem;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      z-index: 2;
+    }
+
+    .producto-grid-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .producto-img-container {
+      width: 100px;
+      height: 100px;
+      border-radius: 12px;
+      border: 1px solid #EAECEE;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #FFF9E6, #FFF3CD);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .emoji-principal {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .emoji-badge-sombra {
+      font-size: 0.75rem;
+      background: rgba(255,255,255,0.8);
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-top: 4px;
+      font-weight: bold;
+    }
+
+    .producto-info { flex: 1; }
+
+    .producto-titulo {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #2C3E50;
+      margin-bottom: 4px;
+    }
+
+    .tags-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .tag-nivel-v0 {
+      background: #27AE60;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .tag-nivel {
+      background: #EAECEE;
+      color: #5D6D7E;
+      font-size: 0.65rem;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .producto-desc {
+      font-size: 0.72rem;
+      color: #7F8C8D;
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .producto-precio {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #27AE60;
+    }
+
+    .limite-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #EAFAF1;
+      color: #27AE60;
+      font-size: 0.65rem;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-top: 4px;
+    }
+
+    .stats-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+      background: #F8F9FA;
+      padding: 8px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .stat-item .stat-num {
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #2C3E50;
+    }
+
+    .stat-item .stat-label {
+      font-size: 0.58rem;
+      color: #7F8C8D;
+    }
+
+    .btn-comprar-grande {
+      width: 100%;
+      background: #27AE60;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+      transition: transform 0.1s;
+    }
+    .btn-comprar-grande:active { transform: scale(0.98); }
+
+    .card-principal {
+      background: linear-gradient(135deg, #2C3E50, #1A252F);
+      color: #FFF;
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+
+    .stats-top {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .stat-box-top {
+      background: rgba(255,255,255,0.1);
+      padding: 8px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #2C3E50;
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #D5D8DC;
+      border-radius: 10px;
+      background: #FDFEFE;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .btn-auth {
+      width: 100%;
+      padding: 12px;
+      background: #27AE60;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-auth-secondary {
+      background: transparent;
+      color: #2980B9;
+      border: none;
+      font-size: 0.75rem;
+      font-weight: bold;
+      margin-top: 10px;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 200;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.activo { display: flex; }
+
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .wallet-box {
+      background: #F8F9FA;
+      border: 1px dashed #BDC3C7;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.7rem;
+      word-break: break-all;
+      font-family: monospace;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-copy {
+      background: #34495E;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.65rem;
+      cursor: pointer;
+    }
+
+    .btn-flotante-asistente {
+      position: fixed;
+      bottom: 65px;
+      left: 12px;
+      background: #34495E;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 8px 14px;
+      font-weight: bold;
+      font-size: 0.75rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      z-index: 150;
+      cursor: pointer;
+    }
+
+    .btn-flotante-asesores {
+      position: fixed;
+      bottom: 65px;
+      right: 12px;
+      background: #27AE60;
+      color: white;
+      text-decoration: none;
+      border-radius: 50px;
+      padding: 8px 14px;
+      font-weight: bold;
+      font-size: 0.75rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chat-container {
+      height: 200px;
+      overflow-y: auto;
+      border: 1px solid #D5D8DC;
+      border-radius: 10px;
+      padding: 8px;
+      background: #F8F9FA;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+    }
+    .msg-bot { background: white; border: 1px solid #D5D8DC; align-self: flex-start; }
+    .msg-user { background: #27AE60; color: white; align-self: flex-end; }
+
+    nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid #EAECEE;
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 0;
+      max-width: 480px;
+      margin: 0 auto;
+      z-index: 100;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #95A5A6;
+      font-size: 0.6rem;
+      font-weight: bold;
+      gap: 2px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .nav-btn.active { color: #27AE60; }
+    .nav-btn span { font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <span>🐔</span>
+      <span>El Gallinero v2.4</span>
+    </div>
+    <div id="avatar-header" style="font-size: 1.2rem;">🧑‍🌾</div>
+  </header>
+
+  <!-- VISTA: AUTENTICACIÓN -->
+  <div id="vista-auth" class="vista activa">
+    <div class="card-principal" style="text-align: center;">
+      <h2 id="auth-titulo">Iniciar Sesión</h2>
+      <p style="font-size: 0.75rem; opacity: 0.8; margin-top: 4px;">Gestiona tu producción agrícola y genera ingresos</p>
+    </div>
+
+    <div style="background: white; padding: 16px; border-radius: 16px; border: 1px solid #EAECEE;">
+      <form id="auth-form" onsubmit="procesarAuth(event)">
+        <div class="input-group" id="group-nombre" style="display: none;">
+          <label>Nombre de Granjero</label>
+          <input type="text" id="auth-nombre" placeholder="Ej. Juan Pérez">
+        </div>
+        <div class="input-group">
+          <label>Correo Electrónico</label>
+          <input type="email" id="auth-email" placeholder="granjero@ejemplo.com" required>
+        </div>
+        <div class="input-group">
+          <label>Contraseña</label>
+          <input type="password" id="auth-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-auth" id="btn-submit-auth">Ingresar a la Granja</button>
+      </form>
+      <button onclick="toggleModoAuth()" class="btn-auth-secondary" id="btn-toggle-auth">
+        ¿No tienes cuenta? Regístrate aquí (Bonus: 2 💵)
+      </button>
+    </div>
+  </div>
+
+  <!-- VISTA: INICIO -->
+  <div id="vista-inicio" class="vista">
+    <div class="card-principal">
+      <h2 id="saludo-granjero" style="font-size: 1.1rem;">¡Hola, Granjero!</h2>
+      <div class="stats-top">
+        <div class="stat-box-top">
+          <div style="font-size: 0.55rem; color: #BDC3C7;">BILLETES</div>
+          <div style="font-size: 0.85rem; font-weight: bold;" id="monedas-txt">0.00 💵</div>
+        </div>
+        <div class="stat-box-top">
+          <div style="font-size: 0.55rem; color: #BDC3C7;">GALLINAS</div>
+          <div style="font-size: 0.85rem; font-weight: bold;" id="cant-gallinas-txt">1 🐤</div>
+        </div>
+        <div class="stat-box-top">
+          <div style="font-size: 0.55rem; color: #BDC3C7;">PUNTAJE</div>
+          <div style="font-size: 0.85rem; font-weight: bold;" id="puntos-txt">100 pts</div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 8px; margin-top: 10px;">
+        <button onclick="abrirModalRecarga()" style="flex:1; background: #F39C12; color:white; border:none; padding:8px; border-radius:8px; font-weight:bold; font-size:0.7rem; cursor:pointer;">⚡ Recargar USDT</button>
+        <button onclick="abrirModalRetiro()" style="flex:1; background: #27AE60; color:white; border:none; padding:8px; border-radius:8px; font-weight:bold; font-size:0.7rem; cursor:pointer;">📤 Retirar Dinero</button>
+      </div>
+    </div>
+
+    <h4 style="margin-bottom: 8px; font-size: 0.9rem;">Tus Aves Activas</h4>
+    <div id="contenedor-mis-gallinas"></div>
+
+    <button onclick="recolectar()" class="btn-auth" style="margin-top: 8px; padding: 12px; font-size: 0.85rem;">
+      🌾 Recolectar Producción (<span id="recoleccion-pendiente">0.00</span> 💵)
+    </button>
+  </div>
+
+  <!-- VISTA: TIENDA -->
+  <div id="vista-gallinas" class="vista">
+    <h3 style="margin-bottom: 10px; font-size: 0.95rem;">Mercado Avícola Profesional</h3>
+    <div id="mercado-lista"></div>
+  </div>
+
+  <!-- VISTA: PROGRESO -->
+  <div id="vista-progreso" class="vista">
+    <h3 style="margin-bottom: 10px; font-size: 0.95rem;">Mi Progreso de Granja</h3>
+    <div class="producto-card">
+      <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 0.85rem;">
+        <span>Ciclo Activo</span>
+        <span style="color: #27AE60;">30 Días</span>
+      </div>
+      <div style="width: 100%; height: 8px; background: #EAECEE; border-radius: 4px; overflow: hidden; margin-top: 8px;">
+        <div style="height: 100%; background: #27AE60; width: 100%;"></div>
+      </div>
+      <p style="font-size: 0.72rem; color: #7F8C8D; margin-top: 6px;">🟢 Producción Activa 24/7 (Sigue corriendo offline)</p>
+    </div>
+  </div>
+
+  <!-- VISTA: HISTORIAL -->
+  <div id="vista-historial" class="vista">
+    <h3 style="margin-bottom: 10px; font-size: 0.95rem;">Historial de Transacciones</h3>
+    <div id="historial-lista"></div>
+  </div>
+
+  <!-- VISTA: PERFIL -->
+  <div id="vista-perfil" class="vista">
+    <div class="producto-card" style="text-align: center;">
+      <div style="font-size: 2.8rem; margin-bottom: 6px;">🧑‍🌾</div>
+      <div style="font-weight: bold; font-size: 1rem;" id="perfil-nombre">Granjero</div>
+      <div style="font-size: 0.72rem; color: #7F8C8D; margin-bottom: 10px;">Puntaje: <b id="perfil-puntos">100 pts</b></div>
+      
+      <div style="text-align: left; border-top: 1px solid #EAECEE; padding-top: 8px; font-size: 0.75rem; color: #5D6D7E;">
+        <p>Correo: <b id="perfil-correo">-</b></p>
+        <p style="margin-top: 4px;">Registro: <b id="perfil-fecha">-</b></p>
+        <p style="margin-top: 4px;">Aves: <b id="perfil-gallinas">1</b></p>
+      </div>
+
+      <button onclick="cerrarSesion()" style="width: 100%; background: #E74C3C; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; margin-top: 12px; cursor: pointer; font-size: 0.8rem;">🚪 Cerrar Sesión</button>
+    </div>
+  </div>
+
+  <!-- MODAL: RECARGA -->
+  <div id="modal-recarga" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 1rem;">⚡ Depositar USDT (TRC20)</h3>
+        <button onclick="cerrarModalRecarga()" style="background:none; border:none; font-size: 1.1rem; font-weight:bold; cursor:pointer;">✕</button>
+      </div>
+      <div style="background: #F8F9FA; padding: 10px; border-radius: 10px; text-align: center; margin-bottom: 10px;">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=TP11Dr3JcYAck6FaymnkxWgZ9MmcZfgK9F" alt="QR" style="border-radius: 6px; border: 1px solid #CCC;">
+        <div class="wallet-box" style="margin-top: 8px;">
+          <span id="wallet-address">TP11Dr3JcYAck6FaymnkxWgZ9MmcZfgK9F</span>
+          <button class="btn-copy" onclick="copiarBilletera()">Copiar</button>
+        </div>
+      </div>
+      <form onsubmit="notificarDeposito(event)">
+        <div class="input-group">
+          <label>Monto Transferido (USDT)</label>
+          <input type="number" step="0.1" id="recarga-monto" placeholder="Ej. 10" required>
+        </div>
+        <div class="input-group">
+          <label>Hash / TXID</label>
+          <input type="text" id="recarga-txid" placeholder="Pega el Hash de Binance" required>
+        </div>
+        <button type="submit" class="btn-auth">Enviar Notificación al Administrador</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RETIRO -->
+  <div id="modal-retiro" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 1rem;">📤 Retirar Dinero</h3>
+        <button onclick="cerrarModalRetiro()" style="background:none; border:none; font-size: 1.1rem; font-weight:bold; cursor:pointer;">✕</button>
+      </div>
+      <form onsubmit="procesarRetiro(event)">
+        <div class="input-group">
+          <label>Monto a Retirar (Mínimo $10)</label>
+          <input type="number" step="0.01" id="retiro-monto" placeholder="10.00" required>
+        </div>
+        <div class="input-group">
+          <label>Método de Retiro</label>
+          <select id="retiro-metodo">
+            <option value="Binance Pay">Binance Pay (12% com.)</option>
+            <option value="USDT TRC20">Red TRON USDT (12% com.)</option>
+            <option value="Banco Pichincha">Banco Pichincha (13% com.)</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Cuenta / Correo de Destino</label>
+          <input type="text" id="retiro-destino" placeholder="Tu cuenta o correo" required>
+        </div>
+        <button type="submit" class="btn-auth" style="background: #34495E;">Enviar Solicitud al Administrador</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ASISTENTE -->
+  <div id="modal-asistente" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="font-size: 1rem;">🤖 Asistente Agrícola</h3>
+        <button onclick="cerrarModalAsistente()" style="background:none; border:none; font-size: 1.1rem; font-weight:bold; cursor:pointer;">✕</button>
+      </div>
+      <div class="chat-container" id="chat-historial">
+        <div class="msg msg-bot">¡Hola Granjero! 🐥 ¿En qué te ayudo hoy?</div>
+      </div>
+      <form onsubmit="enviarMensajeInput(event)" style="display: flex; gap: 6px;">
+        <input type="text" id="asistente-input" placeholder="Escribe tu duda..." style="flex:1; padding: 8px; border-radius: 8px; border: 1px solid #D5D8DC; font-size: 0.8rem; outline:none;">
+        <button type="submit" style="background: #27AE60; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; cursor: pointer;">Enviar</button>
+      </form>
+    </div>
+  </div>
+
+  <button onclick="abrirModalAsistente()" class="btn-flotante-asistente">🤖 Asistente</button>
+  <a href="https://chat.whatsapp.com/Htr1LmqNUMxGUp9zaYZeYN?s=cl&p=a&ilr=4" target="_blank" class="btn-flotante-asesores">💬 Asesores</a>
+
+  <nav id="navbar" style="display: none;">
+    <button class="nav-btn active" onclick="cambiarVista('inicio', this)"><span>🏠</span>Inicio</button>
+    <button class="nav-btn" onclick="cambiarVista('gallinas', this)"><span>🐔</span>Tienda</button>
+    <button class="nav-btn" onclick="cambiarVista('progreso', this)"><span>⏱️</span>Progreso</button>
+    <button class="nav-btn" onclick="cambiarVista('historial', this)"><span>📜</span>Historial</button>
+    <button class="nav-btn" onclick="cambiarVista('perfil', this)"><span>👤</span>Perfil</button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCg8HlNVN4GdUDpKKqhvMSC5wsFw6eSA4A",
+      authDomain: "ninerito-f99f7.firebaseapp.com",
+      projectId: "ninerito-f99f7",
+      storageBucket: "ninerito-f99f7.firebasestorage.app",
+      messagingSenderId: "463004005776",
+      appId: "1:463004005776:web:d51ac9268eeb68c430af15",
+      measurementId: "G-2BNCN5DBFW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app, "default");
+
+    const CATALOGO = [
+      { id: 'p1', nombre: 'Pollito Amarillo', nivel: 'V0', tipoNivel: 'Básico', precio: 0, prodDiaria: 1, huevosPorUso: 10, diasRecupera: 3, desc: 'Tierno pollito amarillo inicial. 100% gratis.', emoji: '🐥', etiquetaEmoji: '🐣 Gratuito' },
+      { id: 'p2', nombre: 'Gallina Blanca', nivel: 'V1', tipoNivel: 'Intermedio', precio: 20, prodDiaria: 1, huevosPorUso: 15, diasRecupera: 5, desc: 'Gallina ponedora de hermoso plumaje blanco.', emoji: '🐔', etiquetaEmoji: '⚪ Ponedora' },
+      { id: 'p3', nombre: 'Gallina Rhode Island', nivel: 'V2', tipoNivel: 'Avanzado', precio: 50, prodDiaria: 2.5, huevosPorUso: 25, diasRecupera: 7, desc: 'Excelente adaptabilidad y rendimiento en granja.', emoji: '🐓', etiquetaEmoji: '🟠 Alta Producción' },
+      { id: 'p4', nombre: 'Gallina Plymouth Rock', nivel: 'V3', tipoNivel: 'Élite', precio: 100, prodDiaria: 5, huevosPorUso: 50, diasRecupera: 10, desc: 'Rendimiento superior y gran resistencia.', emoji: '🦃', etiquetaEmoji: '🟤 Élite Robusta' },
+      { id: 'p5', nombre: 'Gallina Sussex', nivel: 'V4', tipoNivel: 'Premium', precio: 250, prodDiaria: 12.5, huevosPorUso: 120, diasRecupera: 15, desc: 'Alta rentabilidad y producción estelar.', emoji: '🦅', etiquetaEmoji: '⭐ Premium Estelar' },
+      { id: 'p6', nombre: 'Brahma Gigante', nivel: 'V5', tipoNivel: 'Legendario', precio: 1000, prodDiaria: 50, huevosPorUso: 500, diasRecupera: 30, desc: 'La cúspide máxima de la producción avícola.', emoji: '👑', etiquetaEmoji: '🔥 Legendaria' }
+    ];
+
+    let modoRegistro = false;
+    let usuarioActual = null;
+    let unsubscribeUserListener = null;
+
+    function verificarSesion() {
+      const sesionGuardada = localStorage.getItem('gallinero_sesion_activa');
+      if (sesionGuardada) {
+        usuarioActual = JSON.parse(sesionGuardada);
+        if (usuarioActual.misGallinas) {
+          usuarioActual.misGallinas = usuarioActual.misGallinas.map(g => {
+            const original = CATALOGO.find(c => c.id === g.id) || CATALOGO[0];
+            return { ...original, ...g };
+          });
+        }
+        escucharCambiosUsuario(usuarioActual.email);
+        calcularProduccionOffline();
+        mostrarAppPrincipal();
+      } else {
+        mostrarPantallaAuth();
+      }
+    }
+
+    function escucharCambiosUsuario(email) {
+      if (unsubscribeUserListener) unsubscribeUserListener();
+      unsubscribeUserListener = onSnapshot(doc(db, 'usuarios', email), (docSnap) => {
+        if (docSnap.exists()) {
+          const dataRemota = docSnap.data();
+          dataRemota.acumuladoSinRecolectar = usuarioActual ? usuarioActual.acumuladoSinRecolectar : (dataRemota.acumuladoSinRecolectar || 0);
+          if (dataRemota.misGallinas) {
+            dataRemota.misGallinas = dataRemota.misGallinas.map(g => {
+              const original = CATALOGO.find(c => c.id === g.id) || CATALOGO[0];
+              return { ...original, ...g };
+            });
+          }
+          usuarioActual = dataRemota;
+          localStorage.setItem('gallinero_sesion_activa', JSON.stringify(usuarioActual));
+          actualizarUI();
+        }
+      });
+    }
+
+    function calcularProduccionOffline() {
+      if (!usuarioActual) return;
+      const ahora = Date.now();
+      const ultimaConexion = usuarioActual.ultimaConexion || ahora;
+      const segundosTranscurridos = (ahora - ultimaConexion) / 1000;
+      if (segundosTranscurridos > 1) {
+        let prodDiariaTotal = (usuarioActual.misGallinas || []).reduce((acc, g) => acc + (g.prodDiaria || 1), 0);
+        let gananciasGanadas = segundosTranscurridos * (prodDiariaTotal / 86400);
+        usuarioActual.acumuladoSinRecolectar = (usuarioActual.acumuladoSinRecolectar || 0) + gananciasGanadas;
+      }
+      usuarioActual.ultimaConexion = ahora;
+      guardarDatosUsuario();
+    }
+
+    function toggleModoAuth() {
+      modoRegistro = !modoRegistro;
+      const groupNombre = document.getElementById('group-nombre');
+      const titulo = document.getElementById('auth-titulo');
+      const btnSubmit = document.getElementById('btn-submit-auth');
+      const btnToggle = document.getElementById('btn-toggle-auth');
+
+      if (modoRegistro) {
+        groupNombre.style.display = 'block';
+        document.getElementById('auth-nombre').required = true;
+        titulo.innerText = 'Crear Cuenta';
+        btnSubmit.innerText = 'Registrar Granja';
+        btnToggle.innerText = '¿Ya tienes cuenta? Inicia sesión';
+      } else {
+        groupNombre.style.display = 'none';
+        document.getElementById('auth-nombre').required = false;
+        titulo.innerText = 'Iniciar Sesión';
+        btnSubmit.innerText = 'Ingresar a la Granja';
+        btnToggle.innerText = '¿No tienes cuenta? Regístrate aquí (Bonus: 2 💵)';
+      }
+    }
+
+    async function procesarAuth(event) {
+      event.preventDefault();
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const btnSubmit = document.getElementById('btn-submit-auth');
+      btnSubmit.disabled = true;
+
+      try {
+        const userRef = doc(db, 'usuarios', email);
+        const docSnap = await getDoc(userRef);
+
+        if (modoRegistro) {
+          const nombre = document.getElementById('auth-nombre').value.trim();
+          if (docSnap.exists()) {
+            alert('El correo ya está registrado.');
+            btnSubmit.disabled = false;
+            return;
+          }
+
+          const nuevoUsuario = {
+            nombre: nombre,
+            email: email,
+            password: password,
+            fechaRegistro: new Date().toLocaleDateString(),
+            monedas: 2,
+            puntos: 100,
+            misGallinas: [ { ...CATALOGO[0], fechaCompra: new Date().toISOString() } ],
+            acumuladoSinRecolectar: 0,
+            ultimaConexion: Date.now(),
+            historial: [
+              { tipo: 'Registro', detalle: 'Bono de bienvenida y pollito amarillo V0 gratis', fecha: new Date().toLocaleDateString() }
+            ]
+          };
+
+          await setDoc(userRef, nuevoUsuario);
+          iniciarSesionUsuario(nuevoUsuario);
+        } else {
+          if (docSnap.exists() && docSnap.data().password === password) {
+            iniciarSesionUsuario(docSnap.data());
+          } else {
+            alert('Correo o contraseña incorrectos.');
+          }
+        }
+      } catch (e) {
+        console.error(e);
+        alert('Error: ' + e.message);
+      } finally {
+        btnSubmit.disabled = false;
+      }
+    }
+
+    function iniciarSesionUsuario(user) {
+      if(!user.historial) user.historial = [];
+      if(user.misGallinas) {
+        user.misGallinas = user.misGallinas.map(g => {
+          const original = CATALOGO.find(c => c.id === g.id) || CATALOGO[0];
+          return { ...original, ...g };
+        });
+      }
+      usuarioActual = user;
+      escucharCambiosUsuario(user.email);
+      calcularProduccionOffline();
+      guardarDatosUsuario();
+      mostrarAppPrincipal();
+    }
+
+    function cerrarSesion() {
+      if (usuarioActual) usuarioActual.ultimaConexion = Date.now();
+      guardarDatosUsuario();
+      if (unsubscribeUserListener) unsubscribeUserListener();
+      localStorage.removeItem('gallinero_sesion_activa');
+      usuarioActual = null;
+      mostrarPantallaAuth();
+    }
+
+    async function guardarDatosUsuario() {
+      if (!usuarioActual) return;
+      usuarioActual.ultimaConexion = Date.now();
+      localStorage.setItem('gallinero_sesion_activa', JSON.stringify(usuarioActual));
+      try {
+        await setDoc(doc(db, 'usuarios', usuarioActual.email), usuarioActual, { merge: true });
+      } catch (e) { console.error(e); }
+    }
+
+    function mostrarPantallaAuth() {
+      document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+      document.getElementById('vista-auth').classList.add('activa');
+      document.getElementById('navbar').style.display = 'none';
+    }
+
+    function mostrarAppPrincipal() {
+      document.getElementById('navbar').style.display = 'flex';
+      cambiarVista('inicio', document.querySelector('.nav-btn'));
+      actualizarUI();
+    }
+
+    function abrirModalRecarga() { document.getElementById('modal-recarga').classList.add('activo'); }
+    function cerrarModalRecarga() { document.getElementById('modal-recarga').classList.remove('activo'); }
+    function abrirModalRetiro() { document.getElementById('modal-retiro').classList.add('activo'); }
+    function cerrarModalRetiro() { document.getElementById('modal-retiro').classList.remove('activo'); }
+    function abrirModalAsistente() { document.getElementById('modal-asistente').classList.add('activo'); }
+    function cerrarModalAsistente() { document.getElementById('modal-asistente').classList.remove('activo'); }
+
+    function copiarBilletera() {
+      navigator.clipboard.writeText(document.getElementById('wallet-address').innerText).then(() => alert('¡Dirección copiada!'));
+    }
+
+    async function procesarRetiro(e) {
+      e.preventDefault();
+      const monto = parseFloat(document.getElementById('retiro-monto').value);
+      const metodo = document.getElementById('retiro-metodo').value;
+      const destino = document.getElementById('retiro-destino').value.trim();
+
+      if (monto < 10) { alert('El retiro mínimo es de $10.00.'); return; }
+      if (usuarioActual.monedas < monto) { alert('Saldo insuficiente.'); return; }
+
+      try {
+        // Enviar notificación a la colección de solicitudes del Administrador
+        await addDoc(collection(db, 'notificaciones_admin'), {
+          tipo: 'Retiro',
+          email: usuarioActual.email,
+          nombre: usuarioActual.nombre,
+          monto: monto,
+          metodo: metodo,
+          destino: destino,
+          estado: 'Pendiente',
+          fecha: new Date().toLocaleString()
+        });
+
+        usuarioActual.monedas -= monto;
+        usuarioActual.historial.unshift({
+          tipo: 'Solicitud Retiro',
+          detalle: `-$${monto.toFixed(2)} vía ${metodo} (Enviado a Admin)`,
+          estado: 'Pendiente ⏳',
+          fecha: new Date().toLocaleDateString()
+        });
+
+        guardarDatosUsuario();
+        actualizarUI();
+        cerrarModalRetiro();
+        alert('✅ Solicitud de retiro enviada correctamente al administrador.');
+      } catch (err) {
+        console.error(err);
+        alert('Error al enviar la solicitud.');
+      }
+    }
+
+    async function notificarDeposito(e) {
+      e.preventDefault();
+      const monto = parseFloat(document.getElementById('recarga-monto').value);
+      const txid = document.getElementById('recarga-txid').value.trim();
+      if (!txid || isNaN(monto)) return;
+
+      try {
+        // Enviar notificación de recarga al Administrador
+        await addDoc(collection(db, 'notificaciones_admin'), {
+          tipo: 'Recarga',
+          email: usuarioActual.email,
+          nombre: usuarioActual.nombre,
+          monto: monto,
+          txid: txid,
+          estado: 'Pendiente',
+          fecha: new Date().toLocaleString()
+        });
+
+        usuarioActual.historial.unshift({ 
+          tipo: 'Recarga', 
+          detalle: `+${monto.toFixed(2)} USDT (TXID: ${txid.substring(0,6)}...)`, 
+          estado: 'Pendiente de aprobación ⏳', 
+          fecha: new Date().toLocaleDateString() 
+        });
+
+        guardarDatosUsuario();
+        actualizarUI();
+        cerrarModalRecarga();
+        alert('🎉 ¡Notificación de recarga enviada al administrador con éxito! Se acreditará al ser verificada.');
+      } catch (err) {
+        console.error(err);
+        alert('Error al notificar al administrador.');
+      }
+    }
+
+    function enviarMensajeInput(e) {
+      e.preventDefault();
+      const inp = document.getElementById('asistente-input');
+      if (!inp.value.trim()) return;
+      const chat = document.getElementById('chat-historial');
+      chat.innerHTML += `<div class="msg msg-user">${inp.value}</div>`;
+      chat.innerHTML += `<div class="msg msg-bot">Entendido granjero. Recuerda que puedes recargar USDT o comprar aves en la tienda para aumentar tu producción diaria.</div>`;
+      chat.scrollTop = chat.scrollHeight;
+      inp.value = '';
+    }
+
+    function cambiarVista(nombreVista, boton) {
+      document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('vista-' + nombreVista).classList.add('activa');
+      if (boton) boton.classList.add('active');
+    }
+
+    function renderMercado() {
+      const contenedor = document.getElementById('mercado-lista');
+      contenedor.innerHTML = '';
+      CATALOGO.forEach((item, index) => {
+        contenedor.innerHTML += `
+          <div class="producto-card">
+            ${index === 0 ? '<div class="badge-vendida">🔥 Más vendida</div>' : ''}
+            <div class="producto-grid-top">
+              <div class="producto-img-container">
+                <div class="emoji-principal">${item.emoji}</div>
+                <div class="emoji-badge-sombra">${item.nivel}</div>
+              </div>
+              <div class="producto-info">
+                <div class="producto-titulo">${item.nombre}</div>
+                <div class="tags-row">
+                  <span class="${item.nivel === 'V0' ? 'tag-nivel-v0' : 'tag-nivel'}">${item.nivel}</span>
+                  <span class="tag-nivel">${item.tipoNivel}</span>
+                </div>
+                <div class="producto-desc">${item.desc}</div>
+                <div class="producto-precio">$${item.precio.toFixed(2)}</div>
+                <div class="limite-pill"><span>📈</span> ${item.etiquetaEmoji}</div>
+              </div>
+            </div>
+
+            <div class="stats-card-grid">
+              <div class="stat-item">
+                <div class="stat-num">🥚 ${item.huevosPorUso}</div>
+                <div class="stat-label">Huevos/día</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-num">📈 $${item.prodDiaria}</div>
+                <div class="stat-label">Ingreso diario</div>
+              </div>
+              <div class="stat-item">
+                <div class="stat-num">⏱️ ${item.diasRecupera}d</div>
+                <div class="stat-label">Recupera en</div>
+              </div>
+            </div>
+
+            <button onclick="comprar('${item.id}')" class="btn-comprar-grande">
+              🛒 Comprar Ave
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    function renderMisGallinas() {
+      const contenedor = document.getElementById('contenedor-mis-gallinas');
+      contenedor.innerHTML = '';
+      if (!usuarioActual || !usuarioActual.misGallinas) return;
+      usuarioActual.misGallinas.forEach(g => {
+        const infoBase = CATALOGO.find(c => c.id === g.id) || CATALOGO[0];
+        const emojiMostrar = g.emoji || infoBase.emoji;
+        contenedor.innerHTML += `
+          <div class="producto-card" style="padding: 10px; display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <div style="width: 50px; height: 50px; border-radius: 8px; background: #FFF9E6; display: flex; align-items: center; justify-content: center; border: 1px solid #EAECEE; font-size: 1.8rem;">
+                ${emojiMostrar}
+              </div>
+              <div>
+                <div style="font-weight: bold; font-size: 0.85rem;">${g.nombre}</div>
+                <div style="font-size: 0.7rem; color: #7F8C8D;">Produce +${g.prodDiaria} 💵/día</div>
+              </div>
+            </div>
+            <span style="background: #EAFAF1; color: #27AE60; font-size: 0.65rem; font-weight: bold; padding: 4px 8px; border-radius: 6px;">Activa</span>
+          </div>
+        `;
+      });
+    }
+
+    function renderHistorial() {
+      const contenedor = document.getElementById('historial-lista');
+      contenedor.innerHTML = '';
+      if(!usuarioActual || !usuarioActual.historial || usuarioActual.historial.length === 0) {
+        contenedor.innerHTML = '<p style="font-size: 0.75rem; color: #7F8C8D;">No hay movimientos.</p>';
+        return;
+      }
+      usuarioActual.historial.forEach(h => {
+        contenedor.innerHTML += `
+          <div class="producto-card" style="padding: 10px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: bold; font-size: 0.8rem;">${h.tipo}</div>
+              <div style="font-size: 0.7rem; color: #7F8C8D;">${h.detalle} • ${h.fecha}</div>
+            </div>
+            ${h.estado ? `<span style="font-size: 0.65rem; font-weight: bold; color: #27AE60;">${h.estado}</span>` : ''}
+          </div>
+        `;
+      });
+    }
+
+    function comprar(idItem) {
+      const item = CATALOGO.find(i => i.id === idItem);
+      if (usuarioActual.monedas >= item.precio) {
+        usuarioActual.monedas -= item.precio;
+        if (!usuarioActual.misGallinas) usuarioActual.misGallinas = [];
+        usuarioActual.misGallinas.push({ ...item, fechaCompra: new Date().toISOString() });
+        usuarioActual.historial.unshift({ tipo: 'Compra', detalle: `Adquisición de ${item.nombre}`, fecha: new Date().toLocaleDateString() });
+        guardarDatosUsuario();
+        actualizarUI();
+        alert(`¡Has adquirido ${item.nombre}!`);
+      } else {
+        alert('Billetes insuficientes.');
+      }
+    }
+
+    function recolectar() {
+      if ((usuarioActual.acumuladoSinRecolectar || 0) <= 0) { alert('Aún no hay producción acumulada.'); return; }
+      const monto = usuarioActual.acumuladoSinRecolectar;
+      usuarioActual.monedas += monto;
+      usuarioActual.historial.unshift({ tipo: 'Recolección', detalle: `Producción (+${monto.toFixed(2)} 💵)`, fecha: new Date().toLocaleDateString() });
+      usuarioActual.acumuladoSinRecolectar = 0;
+      guardarDatosUsuario();
+      actualizarUI();
+      alert(`¡Has recolectado ${monto.toFixed(2)} 💵!`);
+    }
+
+    setInterval(() => {
+      if (!usuarioActual || !usuarioActual.misGallinas) return;
+      let prodSeg = usuarioActual.misGallinas.reduce((acc, g) => acc + (g.prodDiaria || 1), 0) / 86400;
+      usuarioActual.acumuladoSinRecolectar = (usuarioActual.acumuladoSinRecolectar || 0) + (prodSeg * 1);
+      const el = document.getElementById('recoleccion-pendiente');
+      if (el) el.innerText = (usuarioActual.acumuladoSinRecolectar || 0).toFixed(2);
+    }, 1000);
+
+    setInterval(() => {
+      if (usuarioActual) guardarDatosUsuario();
+    }, 15000);
+
+    function actualizarUI() {
+      if (!usuarioActual) return;
+      document.getElementById('saludo-granjero').innerText = `¡Hola, ${usuarioActual.nombre}!`;
+      document.getElementById('monedas-txt').innerText = (usuarioActual.monedas || 0).toFixed(2) + ' 💵';
+      document.getElementById('cant-gallinas-txt').innerText = (usuarioActual.misGallinas ? usuarioActual.misGallinas.length : 0) + ' 🐤';
+      document.getElementById('puntos-txt').innerText = (usuarioActual.puntos || 0) + ' pts';
+      document.getElementById('perfil-nombre').innerText = usuarioActual.nombre;
+      document.getElementById('perfil-correo').innerText = usuarioActual.email;
+      document.getElementById('perfil-fecha').innerText = usuarioActual.fechaRegistro;
+      document.getElementById('perfil-puntos').innerText = (usuarioActual.puntos || 0) + ' pts';
+      document.getElementById('perfil-gallinas').innerText = usuarioActual.misGallinas ? usuarioActual.misGallinas.length : 0;
+      renderMisGallinas();
+      renderHistorial();
+    }
+
+    window.abrirModalAsistente = abrirModalAsistente;
+    window.abrirModalRecarga = abrirModalRecarga;
+    window.abrirModalRetiro = abrirModalRetiro;
+    window.cambiarVista = cambiarVista;
+    window.cerrarModalAsistente = cerrarModalAsistente;
+    window.cerrarModalRecarga = cerrarModalRecarga;
+    window.cerrarModalRetiro = cerrarModalRetiro;
+    window.cerrarSesion = cerrarSesion;
+    window.comprar = comprar;
+    window.copiarBilletera = copiarBilletera;
+    window.enviarMensajeInput = enviarMensajeInput;
+    window.notificarDeposito = notificarDeposito;
+    window.procesarAuth = procesarAuth;
+    window.procesarRetiro = procesarRetiro;
+    window.recolectar = recolectar;
+    window.toggleModoAuth = toggleModoAuth;
+
+    renderMercado();
+    verificarSesion();
+  </script>
+</body>
+</html>
